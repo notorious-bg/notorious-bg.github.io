@@ -369,25 +369,88 @@
     <section class="bg-[#211913] border border-[#d4af5f]/20 rounded-2xl overflow-hidden shadow-lg">
       <button id="toggleEditBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#2a2018] transition">
         <div class="flex items-center gap-2">
-          <span class="text-sm">✏️</span>
-          <span class="text-xs uppercase tracking-widest font-semibold text-[#d4af5f]">Edit Card Details</span>
-        </div>
-        <span id="editChevron" class="text-[#d4af5f] text-xs transition-transform">▼</span>
-      </button>
+        <button id="settingsBtn" type="button" class="text-[11px] font-medium px-3 py-1.5 rounded-full border border-[#d4af5f]/40 bg-[#261c15] text-[#f3d48c] hover:bg-[#d4af5f]/15 active:scale-95 transition flex items-center gap-1.5">
+          <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>API Key</span>
+        </button>
+        <button id="demoBtnTop" class="text-[11px] font-medium px-3 py-1.5 rounded-full border border-[#d4af5f]/40 text-[#f3d48c] hover:bg-[#d4af5f]/15 active:scale-95 transition">
+          Demo
+        </button>
+      </div>
+    </div>
+  </header>
 
-      <div id="editPanel" class="hidden px-4 pb-4 pt-1 border-t border-[#d4af5f]/15 space-y-3 text-xs">
-        <p class="text-[11px] text-[#a38e75]">Tweak any field (e.g., add a confirmed vitola) and watch the card update live.</p>
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 py-5 space-y-5 pb-16">
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-[#b8a68e] mb-1">Cigar Name / Variant</label>
-            <input id="editCigarName" type="text" class="w-full bg-[#150f0b] border border-[#d4af5f]/30 rounded-lg px-2.5 py-2 text-[#f4ead5] focus:outline-none focus:border-[#e6be6c]" />
+    <!-- Toast / Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2b1e15] border border-[#d4af5f]/50 text-[#f8e7be] px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 max-w-[90vw]">
+      <span id="toastIcon">✨</span>
+      <span id="toastText">Notification</span>
+    </div>
+
+    <!-- Settings / API Key Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-[#211913] border border-[#d4af5f]/40 rounded-2xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🔑</span>
+            <h3 class="font-cinzel font-bold text-sm tracking-wider text-[#f3d48c]">Gemini API Settings</h3>
           </div>
-          <div>
-            <label class="block text-[10px] uppercase tracking-wider text-[#b8a68e] mb-1">Brand</label>
-            <input id="editBrand" type="text" class="w-full bg-[#150f0b] border border-[#d4af5f]/30 rounded-lg px-2.5 py-2 text-[#f4ead5] focus:outline-none focus:border-[#e6be6c]" />
+          <button id="closeSettingsBtn" type="button" class="text-[#b8a68e] hover:text-[#f3d48c] text-lg leading-none px-1">&times;</button>
+        </div>
+
+        <p id="settingsPromptMsg" class="text-[11px] text-[#cbb89d] leading-relaxed">
+          Your API key is stored <strong class="text-[#f3d48c]">only in this browser's localStorage</strong> and is never uploaded to GitHub.
+        </p>
+
+        <div class="space-y-1.5">
+          <label for="apiKeyInput" class="block text-[10px] uppercase tracking-wider text-[#b8a68e]">Gemini API Key</label>
+          <div class="relative flex items-center">
+            <input
+              id="apiKeyInput"
+              type="password"
+              placeholder="Paste AIza... key here"
+              autocomplete="off"
+              class="w-full bg-[#150f0b] border border-[#d4af5f]/35 rounded-lg pl-3 pr-14 py-2.5 text-xs text-[#f4ead5] focus:outline-none focus:border-[#e6be6c]"
+            />
+            <button id="toggleKeyVisibilityBtn" type="button" class="absolute right-2 text-[10px] font-medium px-2 py-1 rounded bg-[#2a1f17] text-[#d9c193] hover:text-[#f3d48c]">
+              Show
+            </button>
           </div>
         </div>
+
+        <div class="space-y-1.5">
+          <label for="modelSelect" class="block text-[10px] uppercase tracking-wider text-[#b8a68e]">Vision Model</label>
+          <select id="modelSelect" class="w-full bg-[#150f0b] border border-[#d4af5f]/35 rounded-lg px-3 py-2.5 text-xs text-[#f4ead5] focus:outline-none focus:border-[#e6be6c]">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="clearApiKeyBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#2f241c] border border-[#d4af5f]/30 text-[#e8d9bd] text-xs font-medium active:scale-95 transition">
+            Clear Key
+          </button>
+          <button id="saveApiKeyBtn" type="button" class="flex-[2] py-2.5 rounded-xl bg-gradient-to-b from-[#e6be6c] to-[#b5842a] text-[#1a110a] font-bold text-xs shadow-lg active:scale-95 transition">
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dismissible Detailed Error Banner -->
+    <div id="errorBanner" class="hidden bg-[#3a1919] border border-red-400/50 rounded-xl p-3.5 text-xs text-red-100 shadow-lg space-y-1.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-1.5 font-semibold text-red-300">
+          <span>⚠️</span>
+          <span id="errorTitle">Identification Error</span>
+        </div>
+        <button id="dismissErrorBtn" type="button" class="text-red-300 hover:text-white text-sm leading-none px-1">&times;</button>
+      </div>
+      <p id="errorDetailText" class="text-[11px] leading-relaxed text-red-100/90 break-words font-mono bg-black/25 rounded-lg p-2"></p>
+    </div>
 
         <div>
           <label class="block text-[10px] uppercase tracking-wider text-[#b8a68e] mb-1">Factory</label>
@@ -455,9 +518,18 @@
     // =========================================================================
     // Configuration & Demo Data
     // =========================================================================
-    const apiKey = ""; // Canvas provides the Gemini API key automatically at runtime
-    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const API_KEY_STORAGE_KEY = "gemini_api_key";
+    const MODEL_STORAGE_KEY = "gemini_model_choice";
+    const DEFAULT_MODEL = "gemini-2.5-flash";
     const STORAGE_KEY = "cigar_quick_id_history_v1";
+
+    function getStoredApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE_KEY) || "").trim();
+    }
+
+    function getStoredModel() {
+      return localStorage.getItem(MODEL_STORAGE_KEY) || DEFAULT_MODEL;
+    }
 
     const DEMO_CIGAR_DATA = {
       cigarName: "AKSUM MADURO",
@@ -500,6 +572,20 @@
 
     // DOM Element References
     const el = {
+      settingsBtn: document.getElementById("settingsBtn"),
+      apiKeyStatusDot: document.getElementById("apiKeyStatusDot"),
+      settingsModal: document.getElementById("settingsModal"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+      settingsPromptMsg: document.getElementById("settingsPromptMsg"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      toggleKeyVisibilityBtn: document.getElementById("toggleKeyVisibilityBtn"),
+      modelSelect: document.getElementById("modelSelect"),
+      clearApiKeyBtn: document.getElementById("clearApiKeyBtn"),
+      saveApiKeyBtn: document.getElementById("saveApiKeyBtn"),
+      errorBanner: document.getElementById("errorBanner"),
+      errorTitle: document.getElementById("errorTitle"),
+      errorDetailText: document.getElementById("errorDetailText"),
+      dismissErrorBtn: document.getElementById("dismissErrorBtn"),
       cigarFileInput: document.getElementById("cigarFileInput"),
       cigarLibraryInput: document.getElementById("cigarLibraryInput"),
       cameraTriggerBtn: document.getElementById("cameraTriggerBtn"),
@@ -571,112 +657,138 @@
       }, 2800);
     }
 
-    // =========================================================================
-    // Render Card & Sync Edit Inputs
-    // =========================================================================
-    function renderCard(data) {
-      currentCard = { ...data };
+    // Error Banner Helpers
+    function showErrorBanner(title, detail) {
+      el.errorTitle.textContent = title;
+      el.errorDetailText.textContent = detail;
+      el.errorBanner.classList.remove("hidden");
+      el.errorBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
 
-      el.cardCigarName.textContent = data.cigarName || "UNKNOWN CIGAR";
-      el.cardBrand.textContent = data.brand || "UNKNOWN BRAND";
-      el.cardFactory.textContent = data.factory || "ORIGIN UNKNOWN";
-      el.cardWrapper.textContent = data.wrapper || "N/A";
-      el.cardBinder.textContent = data.binder || "N/A";
-      el.cardFiller.textContent = data.filler || "N/A";
-      el.cardStrength.textContent = data.strength || "MEDIUM";
-      el.cardReleaseInfo.textContent = data.releaseInfo || "Release info N/A";
-      el.cardPriceStick.textContent = data.priceStick || "$-- / stick";
-      el.cardPriceBox.textContent = data.priceBox || "$-- / box";
+    function hideErrorBanner() {
+      el.errorBanner.classList.add("hidden");
+    }
 
-      // Seal badge (shortened brand)
-      const shortBrand = (data.brand || "").split(" ")[0] || "CIGAR";
-      el.cardSealBrand.textContent = shortBrand;
-      el.cardSealLine.textContent = data.cigarName || "QUICK ID";
+    el.dismissErrorBtn.addEventListener("click", hideErrorBanner);
 
-      // Photo
-      if (data.photoUrl) {
-        el.cardCigarPhoto.src = data.photoUrl;
-      }
+    // Settings Modal & API Key Status Dot
+    function updateApiKeyStatusUI() {
+      const hasKey = getStoredApiKey().length > 0;
+      el.apiKeyStatusDot.classList.remove("bg-emerald-400", "bg-amber-400");
+      el.apiKeyStatusDot.classList.add(hasKey ? "bg-emerald-400" : "bg-amber-400");
+    }
 
-      // Flavors Grid (6 notes)
-      const flavors = Array.isArray(data.flavors) && data.flavors.length > 0
-        ? data.flavors.slice(0, 6)
-        : ["Earth", "Cedar", "Pepper", "Cocoa", "Espresso", "Spice"];
-      el.cardFlavorsGrid.innerHTML = flavors
-        .map(
-          (note) => `
-          <div class="flex items-center justify-center gap-1 bg-[#ede0c2]/70 rounded-sm py-[2px] px-1 border border-[#c5a46b]/35">
-            <span class="text-[8.5px]">${getFlavorIcon(note)}</span>
-            <span class="truncate">${note}</span>
-          </div>`
-        )
-        .join("");
-
-      // Uncertainty Note
-      if (data.uncertaintyNote && data.uncertaintyNote.trim()) {
-        el.uncertaintyText.textContent = data.uncertaintyNote;
-        el.uncertaintyBanner.classList.remove("hidden");
+    function openSettingsModal(customMessage = null) {
+      el.apiKeyInput.value = getStoredApiKey();
+      el.modelSelect.value = getStoredModel();
+      el.apiKeyInput.type = "password";
+      el.toggleKeyVisibilityBtn.textContent = "Show";
+      if (customMessage) {
+        el.settingsPromptMsg.textContent = customMessage;
       } else {
-        el.uncertaintyBanner.classList.add("hidden");
+        el.settingsPromptMsg.innerHTML =
+          'Your API key is stored <strong class="text-[#f3d48c]">only in this browser\'s localStorage</strong> and is never uploaded to GitHub.';
       }
-
-      // Sync Edit Form
-      el.editCigarName.value = data.cigarName || "";
-      el.editBrand.value = data.brand || "";
-      el.editFactory.value = data.factory || "";
-      el.editWrapper.value = data.wrapper || "";
-      el.editBinder.value = data.binder || "";
-      el.editFiller.value = data.filler || "";
-      el.editStrength.value = data.strength || "";
-      el.editReleaseInfo.value = data.releaseInfo || "";
-      el.editPriceStick.value = data.priceStick || "";
-      el.editPriceBox.value = data.priceBox || "";
-      el.editFlavors.value = flavors.join(", ");
+      el.settingsModal.classList.remove("hidden");
     }
 
-    // Live Edit Listeners
-    function bindEditInput(inputEl, field, isArray = false) {
-      inputEl.addEventListener("input", () => {
-        if (isArray) {
-          currentCard[field] = inputEl.value
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean)
-            .slice(0, 6);
-        } else {
-          currentCard[field] = inputEl.value;
-        }
-        renderCard(currentCard);
-      });
+    function closeSettingsModal() {
+      el.settingsModal.classList.add("hidden");
     }
 
-    bindEditInput(el.editCigarName, "cigarName");
-    bindEditInput(el.editBrand, "brand");
-    bindEditInput(el.editFactory, "factory");
-    bindEditInput(el.editWrapper, "wrapper");
-    bindEditInput(el.editBinder, "binder");
-    bindEditInput(el.editFiller, "filler");
-    bindEditInput(el.editStrength, "strength");
-    bindEditInput(el.editReleaseInfo, "releaseInfo");
-    bindEditInput(el.editPriceStick, "priceStick");
-    bindEditInput(el.editPriceBox, "priceBox");
-    bindEditInput(el.editFlavors, "flavors", true);
+    el.settingsBtn.addEventListener("click", () => openSettingsModal());
+    el.closeSettingsBtn.addEventListener("click", closeSettingsModal);
+    el.settingsModal.addEventListener("click", (e) => {
+      if (e.target === el.settingsModal) closeSettingsModal();
+    });
 
-    el.toggleEditBtn.addEventListener("click", () => {
-      const isHidden = el.editPanel.classList.toggle("hidden");
-      el.editChevron.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+    el.toggleKeyVisibilityBtn.addEventListener("click", () => {
+      const isHidden = el.apiKeyInput.type === "password";
+      el.apiKeyInput.type = isHidden ? "text" : "password";
+      el.toggleKeyVisibilityBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    el.saveApiKeyBtn.addEventListener("click", () => {
+      const key = el.apiKeyInput.value.trim();
+      const model = el.modelSelect.value || DEFAULT_MODEL;
+      if (key) {
+        localStorage.setItem(API_KEY_STORAGE_KEY, key);
+        showToast("API key saved to this browser.", "✅");
+      } else {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+        showToast("API key cleared.", "ℹ️");
+      }
+      localStorage.setItem(MODEL_STORAGE_KEY, model);
+      updateApiKeyStatusUI();
+      closeSettingsModal();
+    });
+
+    el.clearApiKeyBtn.addEventListener("click", () => {
+      localStorage.removeItem(API_KEY_STORAGE_KEY);
+      el.apiKeyInput.value = "";
+      updateApiKeyStatusUI();
+      showToast("API key removed from this device.", "🗑️");
     });
 
     // =========================================================================
-    // Photo Upload & Camera Handling
+    // Render Card & Sync Edit Inputs
     // =========================================================================
-    function handleFileSelected(file) {
+    // Photo Upload, Camera Handling & Client-Side Canvas Compression
+    // =========================================================================
+    function compressImageToJpeg(file, maxDimension = 1600, quality = 0.86) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read the selected image file."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () =>
+            reject(
+              new Error(
+                "Could not decode this image format in your browser. Try taking a screenshot or uploading a JPEG/PNG photo."
+              )
+            );
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDimension || height > maxDimension) {
+              if (width >= height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              reject(new Error("Canvas 2D context is unavailable for image compression."));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(",")[1],
+              mimeType: "image/jpeg",
+            });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelected(file) {
       if (!file) return;
-      uploadedMimeType = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        uploadedDataUrl = e.target.result;
-        uploadedBase64 = uploadedDataUrl.split(",")[1];
+      hideErrorBanner();
+      try {
+        const compressed = await compressImageToJpeg(file, 1600, 0.86);
+        uploadedDataUrl = compressed.dataUrl;
+        uploadedBase64 = compressed.base64;
+        uploadedMimeType = compressed.mimeType;
+
         el.uploadedImagePreview.src = uploadedDataUrl;
         el.cardCigarPhoto.src = uploadedDataUrl;
         currentCard.photoUrl = uploadedDataUrl;
@@ -684,8 +796,10 @@
         el.uploadPlaceholder.classList.add("hidden");
         el.photoPreviewWrapper.classList.remove("hidden");
         el.clearPhotoBtn.classList.remove("hidden");
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        console.error(err);
+        showErrorBanner("Image Decoding Error", err.message || "Unable to process this photo.");
+      }
     }
 
     el.cameraTriggerBtn.addEventListener("click", () => el.cigarFileInput.click());
@@ -716,25 +830,47 @@
     // =========================================================================
     // Gemini API Vision Identification
     // =========================================================================
-    async function callGeminiWithBackoff(url, payload, retries = 3, delay = 1000) {
-      for (let i = 0; i < retries; i++) {
-        try {
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    async function callGeminiWithBackoff(url, payload, retries = 2, delay = 1000) {
+      for (let i = 0; i <= retries; i++) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (response.ok) {
           return await response.json();
-        } catch (err) {
-          if (i === retries - 1) throw err;
-          await new Promise((res) => setTimeout(res, delay));
-          delay *= 2;
         }
+        // Extract exact error body from Gemini API
+        let apiMsg = "";
+        try {
+          const errJson = await response.json();
+          apiMsg = errJson?.error?.message || JSON.stringify(errJson);
+        } catch {
+          apiMsg = await response.text().catch(() => "No response body.");
+        }
+        // Do not retry on client errors (400, 401, 403, 404)
+        if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+          const err = new Error(apiMsg || response.statusText);
+          err.status = response.status;
+          throw err;
+        }
+        if (i === retries) {
+          const err = new Error(apiMsg || response.statusText);
+          err.status = response.status;
+          throw err;
+        }
+        await new Promise((res) => setTimeout(res, delay));
+        delay *= 2;
       }
     }
 
     el.identifyBtn.addEventListener("click", async () => {
+      hideErrorBanner();
+      const apiKey = getStoredApiKey();
+      if (!apiKey) {
+        openSettingsModal("Please paste your Gemini API key first to identify cigars. It stays safely in your browser.");
+        return;
+      }
       if (!uploadedBase64) {
         showToast("Please upload or snap a cigar photo first.", "⚠️");
         return;
@@ -743,6 +879,7 @@
       el.loadingState.classList.remove("hidden");
       el.identifyBtn.disabled = true;
 
+      const selectedModel = getStoredModel();
       const prompt = `You are a master tobacconist and cigar appraiser. Inspect the uploaded cigar photo carefully—paying close attention to the primary band, any secondary band, wrapper color/oiliness, cap style (e.g., pigtail, triple cap), box-press vs round, and visible vitola.
 
 Return a single structured JSON object identifying the cigar with accurate blend details and realistic US retail going prices. If the exact vitola or secondary detail is uncertain due to glare, angle, or lack of scale, briefly note it in uncertaintyNote.`;
@@ -801,20 +938,29 @@ Return a single structured JSON object identifying the cigar with accurate blend
         },
       };
 
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       try {
         const result = await callGeminiWithBackoff(apiUrl, payload);
         const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error("Empty response from Gemini API.");
-        const parsed = JSON.parse(text);
+        if (!text) throw new Error("Gemini returned an empty response payload.");
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (jsonErr) {
+          throw new Error(`JSON Parse Error: ${jsonErr.message}. Raw output: ${text.slice(0, 200)}`);
+        }
         parsed.photoUrl = uploadedDataUrl;
         renderCard(parsed);
         showToast(`Identified: ${parsed.cigarName}`, "✅");
         el.cigarReportCard.scrollIntoView({ behavior: "smooth", block: "center" });
       } catch (err) {
         console.error(err);
-        showToast("Identification failed. You can edit details manually or retry.", "❌");
+        const statusPrefix = err.status ? `HTTP ${err.status}` : "Request Failed";
+        showErrorBanner(
+          `Gemini API Error (${statusPrefix})`,
+          err.message || "Unknown error occurred while contacting Gemini."
+        );
       } finally {
         el.loadingState.classList.add("hidden");
         el.identifyBtn.disabled = false;
@@ -925,6 +1071,7 @@ Return a single structured JSON object identifying the cigar with accurate blend
 
     // Initialize App on Load
     window.addEventListener("DOMContentLoaded", () => {
+      updateApiKeyStatusUI();
       renderCard(DEMO_CIGAR_DATA);
       renderHistory();
     });
